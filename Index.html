@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Pote Encantado das Ideias</title>
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts para estilo manuscrito e papéis -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Plus+Jakarta+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome para ícones -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        handwriting: ['Caveat', 'cursive'],
+                        sans: ['Plus Jakarta Sans', 'sans-serif'],
+                    },
+                    colors: {
+                        amberPaper: '#fef3c7',
+                        woodBg: '#2d1b0e',
+                        magicPurple: '#3b0764',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background: radial-gradient(circle at center, #2c1810 0%, #120905 100%);
+            min-height: 100vh;
+            color: #f3f4f6;
+            touch-action: manipulation;
+            user-select: none;
+        }
+
+        /* Efeito de Papel Rasgado */
+        .torn-paper {
+            background-color: #fdf6e3;
+            color: #2c221e;
+            background-image: radial-gradient(#e2d5c3 1px, transparent 0);
+            background-size: 12px 12px;
+            box-shadow: 3px 5px 15px rgba(0,0,0,0.4), inset 0 0 30px rgba(180, 140, 90, 0.2);
+            clip-path: polygon(
+                0% 2%, 5% 0%, 10% 3%, 15% 1%, 20% 3%, 25% 1%, 30% 2%, 35% 0%, 40% 2%, 45% 1%, 50% 3%,
+                55% 1%, 60% 2%, 65% 0%, 70% 3%, 75% 1%, 80% 2%, 85% 0%, 90% 2%, 95% 1%, 100% 3%,
+                98% 25%, 100% 50%, 97% 75%, 100% 100%,
+                95% 98%, 90% 100%, 85% 97%, 80% 99%, 75% 97%, 70% 100%, 65% 98%, 60% 99%, 55% 97%, 50% 100%,
+                45% 98%, 40% 99%, 35% 97%, 30% 100%, 25% 98%, 20% 99%, 15% 97%, 10% 100%, 5% 98%, 0% 97%,
+                2% 75%, 0% 50%, 3% 25%
+            );
+        }
+
+        .torn-strip {
+            background: #fffdf5;
+            color: #1a100c;
+            box-shadow: 2px 4px 10px rgba(0, 0, 0, 0.3);
+            border-left: 3px dashed #d4b886;
+        }
+
+        /* Pote de Vidro e Brilho Magico */
+        .glass-jar {
+            background: linear-gradient(135deg, rgba(255,255,255,0.25) 0%, rgba(255,255,255,0.05) 100%);
+            backdrop-filter: blur(8px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-bottom: 6px solid rgba(255, 255, 255, 0.4);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 0 25px rgba(255,255,255,0.2);
+            border-radius: 20px 20px 60px 60px;
+        }
+
+        .jar-lid {
+            background: linear-gradient(to right, #8b5a2b, #b58351, #70441e);
+            border-radius: 12px 12px 4px 4px;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.5);
+        }
+
+        /* Animação Flutuante para os pedacinhos dentro do pote */
+        @keyframes floatScrap {
+            0%, 100% { transform: translateY(0px) rotate(0deg); }
+            50% { transform: translateY(-8px) rotate(3deg); }
+        }
+
+        .floating-scrap {
+            animation: floatScrap 3s ease-in-out infinite;
+        }
+
+        /* Efeito de brilho místico */
+        .glow-effect {
+            box-shadow: 0 0 25px rgba(245, 158, 11, 0.4);
+        }
+
+        /* Scrollbar estilizada */
+        ::-webkit-scrollbar {
+            width: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: rgba(0,0,0,0.2);
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #d4b886;
+            border-radius: 10px;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen pb-10 font-sans">
+
+    <header class="w-full px-4 py-3 flex justify-between items-center bg-black/40 backdrop-blur-md border-b border-amber-900/30 sticky top-0 z-30">
+        <div class="flex items-center gap-2">
+            <span class="text-2xl">✨</span>
+            <h1 class="text-lg font-bold text-amber-200 tracking-wide">Pote das Ideias</h1>
+        </div>
+        <div class="flex items-center gap-2">
+            <!-- Botão de Configuração do Firebase -->
+            <button id="btnOpenConfig" class="px-3 py-1.5 rounded-full bg-amber-950/60 border border-amber-700/50 text-amber-300 text-xs flex items-center gap-1.5 hover:bg-amber-900/50 active:scale-95 transition">
+                <i class="fa-solid fa-cloud"></i>
+                <span id="syncStatus">Local</span>
+            </button>
+        </div>
+    </header>
+
+    <main class="flex-1 max-w-md w-full mx-auto px-4 pt-4 flex flex-col items-center">
+
+        <!-- Banner de Progresso / Evolução -->
+        <div class="w-full bg-amber-950/40 border border-amber-600/30 rounded-2xl p-4 mb-6 backdrop-blur-sm shadow-xl">
+            <div class="flex justify-between items-center mb-2">
+                <span class="text-xs font-semibold text-amber-400 uppercase tracking-wider">Estágio Atual</span>
+                <span id="ideaCounter" class="text-xs bg-amber-500/20 text-amber-300 px-2 py-0.5 rounded-full border border-amber-500/30">0 Ideias</span>
+            </div>
+            
+            <div class="flex items-center gap-3">
+                <div id="stageIcon" class="text-3xl p-2 bg-amber-900/40 rounded-xl border border-amber-700/40 text-amber-300 flex items-center justify-center w-12 h-12">
+                    🏺
+                </div>
+                <div>
+                    <h2 id="stageTitle" class="text-base font-bold text-amber-100">Pote de Retalhos</h2>
+                    <p id="stageDesc" class="text-xs text-amber-300/80 mt-0.5">Escreva ideais para juntar os pedaços de papel.</p>
+                </div>
+            </div>
+
+            <!-- Barra de Progresso até a próxima evolução -->
+            <div class="w-full bg-black/40 h-2 rounded-full mt-3 overflow-hidden border border-amber-900/50">
+                <div id="progressBar" class="bg-gradient-to-r from-amber-600 to-amber-400 h-full w-0 transition-all duration-500 rounded-full"></div>
+            </div>
+            <div class="flex justify-between items-center mt-1 text-[10px] text-amber-400/60">
+                <span id="currentLevelText">Nível 1</span>
+                <span id="nextLevelText">Próxima forma: 5 ideias</span>
+            </div>
+        </div>
+
+        <div class="relative w-full my-2 flex flex-col items-center justify-center min-h-[260px]">
+            
+            <!-- Estágio 1: Pote de Vidro -->
+            <div id="visualStage1" class="relative w-48 h-64 flex flex-col items-center justify-end transition-all duration-500">
+                <!-- Tampa -->
+                <div class="jar-lid w-36 h-6 z-10 -mb-2"></div>
+                <div class="w-28 h-3 bg-amber-800/80 rounded-sm z-10 -mb-1 shadow-md"></div>
+                <!-- Corpo do Pote -->
+                <div class="glass-jar w-full h-56 relative overflow-hidden flex flex-wrap items-end justify-center p-4 gap-2">
+                    <!-- Partículas / Pedacinhos flutuantes serão inseridos via JS aqui -->
+                    <div id="jarContents" class="w-full h-full relative flex flex-wrap items-end justify-center gap-1.5 pb-2">
+                        <!-- Pedaços de Papel Renderizados -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- Estágio 2: Folha Costurada / Remendada -->
+            <div id="visualStage2" class="hidden w-56 h-64 torn-paper p-4 flex flex-col justify-between shadow-2xl relative rotate-1 transition-all duration-500">
+                <div class="border-b-2 border-dashed border-amber-900/30 pb-2 flex justify-between items-center">
+                    <span class="font-handwriting text-xl font-bold text-amber-900">Folha de Ideias</span>
+                    <i class="fa-solid fa-puzzle-piece text-amber-800 text-sm opacity-60"></i>
+                </div>
+                <div id="sheetSnippets" class="my-auto space-y-1.5 overflow-hidden max-h-[160px]">
+                    <!-- Pedacinhos unidos na folha -->
+                </div>
+                <div class="text-[10px] text-amber-900/50 text-right font-handwriting">Costurado pela união das ideias</div>
+            </div>
+
+            <!-- Estágio 3: O Diário das Ideias -->
+            <div id="visualStage3" class="hidden w-56 h-64 bg-amber-950 border-4 border-amber-800 rounded-r-2xl rounded-l-md shadow-2xl p-4 flex flex-col justify-between relative transition-all duration-500">
+                <div class="absolute left-0 top-0 bottom-0 w-4 bg-amber-900 border-r border-amber-950 rounded-l-sm flex flex-col justify-around py-4 items-center">
+                    <div class="w-2 h-2 rounded-full bg-amber-600"></div>
+                    <div class="w-2 h-2 rounded-full bg-amber-600"></div>
+                    <div class="w-2 h-2 rounded-full bg-amber-600"></div>
+                </div>
+                <div class="ml-3 border border-amber-700/50 h-full rounded p-3 flex flex-col items-center justify-center text-center bg-amber-900/20">
+                    <i class="fa-solid fa-book-bookmark text-4xl text-amber-400 mb-2"></i>
+                    <h3 class="font-handwriting text-2xl font-bold text-amber-200">Diário do Grupo</h3>
+                    <p class="text-[10px] text-amber-400/70 mt-1" id="diarySubtitle">Páginas cheias de sabedoria</p>
+                </div>
+            </div>
+
+            <!-- Estágio 4: O Grande Livro Mágico -->
+            <div id="visualStage4" class="hidden w-60 h-64 bg-gradient-to-br from-purple-950 via-slate-900 to-indigo-950 border-4 border-amber-400 rounded-r-2xl rounded-l-md shadow-2xl p-4 flex flex-col justify-between relative glow-effect transition-all duration-500">
+                <div class="absolute left-0 top-0 bottom-0 w-5 bg-amber-600 border-r border-amber-300 rounded-l-sm flex flex-col justify-around py-4 items-center">
+                    <div class="w-2.5 h-2.5 rounded-full bg-amber-200"></div>
+                    <div class="w-2.5 h-2.5 rounded-full bg-amber-200"></div>
+                </div>
+                <div class="ml-3 border-2 border-amber-400/40 h-full rounded-lg p-3 flex flex-col items-center justify-center text-center bg-purple-900/30">
+                    <i class="fa-solid fa-book-journal-whills text-5xl text-amber-300 mb-2 animate-pulse"></i>
+                    <h3 class="font-handwriting text-2xl font-bold text-amber-200 tracking-wider">O Grimório</h3>
+                    <span class="text-[9px] uppercase tracking-widest text-amber-400 mt-1">Obra Coletiva Completa</span>
+                </div>
+            </div>
+
+        </div>
+
+        <button id="btnNewIdea" class="w-full mt-4 py-4 px-6 bg-gradient-to-r from-amber-500 via-amber-600 to-amber-700 text-amber-950 font-bold rounded-2xl shadow-lg hover:brightness-110 active:scale-95 transition flex items-center justify-center gap-3 border border-amber-300/40 text-base">
+            <i class="fa-solid fa-pen-nib text-lg"></i>
+            <span>Escrever Nova Ideia</span>
+        </button>
+
+        <section class="w-full mt-8">
+            <div class="flex justify-between items-center mb-3 px-1">
+                <h3 class="text-sm font-bold text-amber-200 uppercase tracking-wider flex items-center gap-2">
+                    <i class="fa-solid fa-scroll text-amber-400"></i>
+                    Papéis no Pote
+                </h3>
+                <span class="text-xs text-amber-400/60" id="totalCharsText">0 caracteres</span>
+            </div>
+
+            <div id="ideasFeed" class="space-y-3 pb-8">
+                <!-- As notas em estilo de papel rasgado aparecem aqui -->
+                <div class="text-center py-8 text-amber-300/40 text-xs italic">
+                    O pote está vazio. Seja o primeiro a colocar uma ideia aqui!
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <div id="modalNewIdea" class="fixed inset-0 bg-black/80 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-sm torn-paper p-6 relative animate-bounce-in flex flex-col">
+            <!-- Botão Fechar -->
+            <button id="btnCloseModal" class="absolute top-2 right-3 text-amber-900/60 hover:text-amber-900 text-xl font-bold p-1">
+                ✕
+            </button>
+
+            <div class="mb-3 border-b border-amber-900/20 pb-2">
+                <h3 class="font-handwriting text-2xl font-bold text-amber-950">Novo Pedaço de Ideia</h3>
+                <p class="text-xs text-amber-800">Escreva algo curto ou longo. Cada palavra ajudará a moldar o livro!</p>
+            </div>
+
+            <!-- Formulário -->
+            <form id="formIdea" class="flex flex-col gap-3">
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-amber-900/70 mb-1">Seu Nome / Apelido</label>
+                    <input type="text" id="inputAuthor" required placeholder="Ex: Ana" class="w-full px-3 py-2 bg-amber-50/80 border border-amber-900/30 rounded-lg text-amber-950 text-sm focus:outline-none focus:ring-2 focus:ring-amber-700">
+                </div>
+
+                <div>
+                    <label class="block text-[11px] font-bold uppercase text-amber-900/70 mb-1">Sua Ideia ou Pensamento</label>
+                    <textarea id="inputText" required rows="4" placeholder="Escreva aqui..." class="w-full p-3 bg-amber-50/80 border border-amber-900/30 rounded-lg font-handwriting text-xl text-amber-950 focus:outline-none focus:ring-2 focus:ring-amber-700 resize-none"></textarea>
+                </div>
+
+                <button type="submit" class="w-full py-3 mt-2 bg-amber-900 hover:bg-amber-950 text-amber-100 font-bold rounded-xl shadow-md transition active:scale-95 flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-box-archive"></i>
+                    <span>Guardar no Pote</span>
+                </button>
+            </form>
+        </div>
+    </div>
+
+    <div id="modalConfig" class="fixed inset-0 bg-black/85 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+        <div class="w-full max-w-sm bg-neutral-900 border border-amber-600/40 rounded-2xl p-5 text-amber-100 relative">
+            <button id="btnCloseConfig" class="absolute top-3 right-3 text-amber-400 hover:text-white">✕</button>
+
+            <h3 class="text-base font-bold text-amber-300 flex items-center gap-2 mb-2">
+                <i class="fa-solid fa-rotate text-amber-400"></i>
+                Sincronizar entre 3 Pessoas
+            </h3>
+            
+            <p class="text-xs text-neutral-300 mb-4 leading-relaxed">
+                Para que as 3 pessoas vejam o pote atualizado em tempo real, cole as configurações do seu projeto <b>Firebase</b> abaixo:
+            </p>
+
+            <div class="space-y-2.5 text-xs">
+                <div>
+                    <label class="block text-[10px] uppercase text-amber-400/80 mb-0.5">apiKey</label>
+                    <input type="text" id="cfgApiKey" placeholder="AIzaSy..." class="w-full px-2.5 py-1.5 bg-neutral-800 border border-neutral-700 rounded text-neutral-100 text-xs focus:border-amber-500 font-mono">
+                </div>
+                <div>
+                    <label class="block text-[10px] uppercase text-amber-400/80 mb-0.5">projectId</label>
+                    <input type="text" id="cfgProjectId" placeholder="pote-de-ideias" class="w-full px-2.5 py-1.5 bg-neutral-800 border border-neutral-700 rounded text-neutral-100 text-xs focus:border-amber-500 font-mono">
+                </div>
+            </div>
+
+            <div class="mt-4 flex gap-2">
+                <button id="btnSaveConfig" class="flex-1 py-2 bg-amber-600 hover:bg-amber-500 text-amber-950 font-bold rounded-lg text-xs transition">
+                    Salvar e Conectar
+                </button>
+                <button id="btnClearConfig" class="px-3 py-2 bg-neutral-800 text-neutral-400 hover:text-white rounded-lg text-xs">
+                    Usar Offline
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getFirestore, collection, addDoc, onSnapshot, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // COLE SUAS CHAVES DO FIREBASE AQUI PARA SEUS AMIGOS NÃO PRECISAREM CONFIGURAR NADA!
+        const HARDCODED_FIREBASE_CONFIG = {
+            apiKey: "",        // Ex: "AIzaSyD-..."
+            projectId: ""      // Ex: "pote-de-ideias-123"
+        };
+
+        // Estado da aplicação
+        let ideas = [];
+        let db = null;
+        let unsubscribe = null;
+
+        // Elementos do DOM
+        const btnNewIdea = document.getElementById('btnNewIdea');
+        const modalNewIdea = document.getElementById('modalNewIdea');
+        const btnCloseModal = document.getElementById('btnCloseModal');
+        const formIdea = document.getElementById('formIdea');
+        const inputAuthor = document.getElementById('inputAuthor');
+        const inputText = document.getElementById('inputText');
+        const ideasFeed = document.getElementById('ideasFeed');
+        const jarContents = document.getElementById('jarContents');
+        const sheetSnippets = document.getElementById('sheetSnippets');
+        
+        const ideaCounter = document.getElementById('ideaCounter');
+        const stageIcon = document.getElementById('stageIcon');
+        const stageTitle = document.getElementById('stageTitle');
+        const stageDesc = document.getElementById('stageDesc');
+        const progressBar = document.getElementById('progressBar');
+        const currentLevelText = document.getElementById('currentLevelText');
+        const nextLevelText = document.getElementById('nextLevelText');
+        const totalCharsText = document.getElementById('totalCharsText');
+
+        const visualStage1 = document.getElementById('visualStage1');
+        const visualStage2 = document.getElementById('visualStage2');
+        const visualStage3 = document.getElementById('visualStage3');
+        const visualStage4 = document.getElementById('visualStage4');
+
+        const btnOpenConfig = document.getElementById('btnOpenConfig');
+        const modalConfig = document.getElementById('modalConfig');
+        const btnCloseConfig = document.getElementById('btnCloseConfig');
+        const btnSaveConfig = document.getElementById('btnSaveConfig');
+        const btnClearConfig = document.getElementById('btnClearConfig');
+        const syncStatus = document.getElementById('syncStatus');
+
+        // Carregar Nome de Autor Salvo no Celular
+        const savedAuthor = localStorage.getItem('pote_author_name');
+        if (savedAuthor) inputAuthor.value = savedAuthor;
+
+        function initApp() {
+            let cfg = null;
+
+            // 1. Tenta usar a chave inserida no código (Mais fácil para todos)
+            if (HARDCODED_FIREBASE_CONFIG.apiKey && HARDCODED_FIREBASE_CONFIG.projectId) {
+                cfg = {
+                    apiKey: HARDCODED_FIREBASE_CONFIG.apiKey,
+                    authDomain: `${HARDCODED_FIREBASE_CONFIG.projectId}.firebaseapp.com`,
+                    projectId: HARDCODED_FIREBASE_CONFIG.projectId,
+                    storageBucket: `${HARDCODED_FIREBASE_CONFIG.projectId}.appspot.com`
+                };
+            } else {
+                // 2. Senão, tenta chave salva localmente pelo botão de configuração
+                const savedFirebaseConfig = localStorage.getItem('pote_firebase_config');
+                if (savedFirebaseConfig) {
+                    try { cfg = JSON.parse(savedFirebaseConfig); } catch(e){}
+                }
+            }
+
+            if (cfg) {
+                try {
+                    const app = initializeApp(cfg);
+                    db = getFirestore(app);
+                    syncStatus.innerText = "Nuvem (Sincronizado)";
+                    syncStatus.parentElement.classList.replace('bg-amber-950/60', 'bg-emerald-950/80');
+                    syncStatus.parentElement.classList.replace('text-amber-300', 'text-emerald-300');
+                    listenToFirebase();
+                    return;
+                } catch (e) {
+                    console.error("Erro no Firebase Config:", e);
+                }
+            }
+            
+            // Caso offline/Sem Firebase
+            syncStatus.innerText = "Local";
+            loadLocalIdeas();
+        }
+
+        // Escutar banco Firebase em tempo real
+        function listenToFirebase() {
+            if (!db) return;
+            try {
+                const q = collection(db, 'pote_ideias');
+                unsubscribe = onSnapshot(q, (snapshot) => {
+                    ideas = [];
+                    snapshot.forEach((doc) => {
+                        ideas.push({ id: doc.id, ...doc.data() });
+                    });
+                    // Ordenar por data
+                    ideas.sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+                    renderAll();
+                }, (error) => {
+                    console.warn("Falha Firestore, fallback para LocalStorage:", error);
+                    loadLocalIdeas();
+                });
+            } catch (err) {
+                loadLocalIdeas();
+            }
+        }
+
+        // Carregar do localStorage
+        function loadLocalIdeas() {
+            const localData = localStorage.getItem('pote_local_ideas');
+            ideas = localData ? JSON.parse(localData) : [];
+            renderAll();
+        }
+
+        // Salvar localmente
+        function saveLocalIdeas() {
+            localStorage.setItem('pote_local_ideas', JSON.stringify(ideas));
+            renderAll();
+        }
+
+        function renderAll() {
+            const count = ideas.length;
+            const totalChars = ideas.reduce((acc, curr) => acc + (curr.text ? curr.text.length : 0), 0);
+
+            ideaCounter.innerText = `${count} ${count === 1 ? 'Ideia' : 'Ideias'}`;
+            totalCharsText.innerText = `${totalChars} caracteres registrados`;
+
+            // Lógica de Evolução (0-4: Pote, 5-9: Folha, 10-19: Diário, 20+: Livro Mágico)
+            let stage = 1;
+            let progressPct = 0;
+
+            if (count < 5) {
+                stage = 1;
+                progressPct = (count / 5) * 100;
+                stageIcon.innerText = "🏺";
+                stageTitle.innerText = "Pote de Pedacinhos";
+                stageDesc.innerText = "Os papéis rasgados estão guardados no pote.";
+                currentLevelText.innerText = "Nível 1: Pote";
+                nextLevelText.innerText = `Próximo: ${5 - count} para Folha Costurada`;
+            } else if (count < 10) {
+                stage = 2;
+                progressPct = ((count - 5) / 5) * 100;
+                stageIcon.innerText = "📜";
+                stageTitle.innerText = "Folha Costurada";
+                stageDesc.innerText = "Os pedacinhos de papel se uniram formando uma página!";
+                currentLevelText.innerText = "Nível 2: Folha";
+                nextLevelText.innerText = `Próximo: ${10 - count} para o Diário`;
+            } else if (count < 20) {
+                stage = 3;
+                progressPct = ((count - 10) / 10) * 100;
+                stageIcon.innerText = "📔";
+                stageTitle.innerText = "Diário de Ideias";
+                stageDesc.innerText = "As folhas ganharam capa e se tornaram um diário vivo.";
+                currentLevelText.innerText = "Nível 3: Diário";
+                nextLevelText.innerText = `Próximo: ${20 - count} para o Grimório`;
+            } else {
+                stage = 4;
+                progressPct = 100;
+                stageIcon.innerText = "📖";
+                stageTitle.innerText = "Grimório Mágico";
+                stageDesc.innerText = "Um grande livro com todo o conhecimento do grupo!";
+                currentLevelText.innerText = "Nível 4: Livro Supremo";
+                nextLevelText.innerText = "Nível Máximo Alcançado!";
+            }
+
+            progressBar.style.width = `${Math.min(100, Math.max(5, progressPct))}%`;
+
+            // Alternar Visuais
+            visualStage1.classList.toggle('hidden', stage !== 1);
+            visualStage2.classList.toggle('hidden', stage !== 2);
+            visualStage3.classList.toggle('hidden', stage !== 3);
+            visualStage4.classList.toggle('hidden', stage !== 4);
+
+            // Renderizar elementos internos do visual
+            renderJarContents();
+            renderSheetSnippets();
+            renderFeed();
+        }
+
+        // Desenhar papelzinhos flutuantes no Pote
+        function renderJarContents() {
+            jarContents.innerHTML = '';
+            const colors = ['bg-amber-100', 'bg-yellow-200', 'bg-orange-100', 'bg-amber-200'];
+            
+            ideas.forEach((item, index) => {
+                const color = colors[index % colors.length];
+                const rotate = (index * 27) % 60 - 30; // rotação aleatória elegante
+                const scrap = document.createElement('div');
+                scrap.className = `floating-scrap ${color} text-amber-950 text-[9px] font-handwriting px-2 py-1 rounded shadow-sm border border-amber-900/20 truncate max-w-[90px] cursor-pointer`;
+                scrap.style.transform = `rotate(${rotate}deg)`;
+                scrap.innerText = item.text || 'Ideia';
+                scrap.title = `${item.author}: ${item.text}`;
+                jarContents.appendChild(scrap);
+            });
+        }
+
+        // Renderizar tiras na Folha Costurada
+        function renderSheetSnippets() {
+            sheetSnippets.innerHTML = '';
+            ideas.slice(0, 4).forEach((item) => {
+                const snippet = document.createElement('div');
+                snippet.className = 'text-xs font-handwriting text-amber-900 border-b border-amber-900/10 pb-1 truncate';
+                snippet.innerText = `"${item.text}" - ${item.author}`;
+                sheetSnippets.appendChild(snippet);
+            });
+        }
+
+        // Renderizar lista completa abaixo do pote
+        function renderFeed() {
+            ideasFeed.innerHTML = '';
+
+            if (ideas.length === 0) {
+                ideasFeed.innerHTML = `
+                    <div class="text-center py-8 text-amber-300/40 text-xs italic">
+                        O pote está vazio. Escreva algo para começar!
+                    </div>
+                `;
+                return;
+            }
+
+            ideas.forEach((item) => {
+                const card = document.createElement('div');
+                card.className = 'torn-strip p-4 rounded-r-xl relative transition-all hover:scale-[1.01]';
+                
+                const dateStr = item.createdAt ? new Date(item.createdAt.seconds ? item.createdAt.seconds * 1000 : item.createdAt).toLocaleDateString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : 'Agora mesmo';
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-1">
+                        <span class="text-xs font-bold text-amber-950 flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-pen text-amber-700 text-[10px]"></i>
+                            ${escapeHtml(item.author || 'Anônimo')}
+                        </span>
+                        <span class="text-[10px] text-amber-900/50">${dateStr}</span>
+                    </div>
+                    <p class="font-handwriting text-xl text-amber-950 leading-snug whitespace-pre-wrap">${escapeHtml(item.text)}</p>
+                `;
+                ideasFeed.appendChild(card);
+            });
+        }
+
+        function escapeHtml(text) {
+            if (!text) return '';
+            return text.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+        }
+
+        btnNewIdea.addEventListener('click', () => {
+            modalNewIdea.classList.remove('hidden');
+            inputText.focus();
+        });
+
+        btnCloseModal.addEventListener('click', () => {
+            modalNewIdea.classList.add('hidden');
+        });
+
+        // Envio de nova ideia
+        formIdea.addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const author = inputAuthor.value.trim();
+            const text = inputText.value.trim();
+
+            if (!author || !text) return;
+
+            // Salvar preferência de nome do usuário no navegador
+            localStorage.setItem('pote_author_name', author);
+
+            const newIdea = {
+                author,
+                text,
+                createdAt: db ? serverTimestamp() : new Date().toISOString()
+            };
+
+            if (db) {
+                try {
+                    await addDoc(collection(db, 'pote_ideias'), newIdea);
+                } catch (e) {
+                    console.error("Erro ao salvar no Firestore:", e);
+                    // Fallback local
+                    ideas.unshift({ ...newIdea, createdAt: new Date().toISOString() });
+                    saveLocalIdeas();
+                }
+            } else {
+                ideas.unshift({ ...newIdea, createdAt: new Date().toISOString() });
+                saveLocalIdeas();
+            }
+
+            inputText.value = '';
+            modalNewIdea.classList.add('hidden');
+        });
+
+        // Modais de Configuração
+        btnOpenConfig.addEventListener('click', () => {
+            const saved = localStorage.getItem('pote_firebase_config');
+            if (saved) {
+                const cfg = JSON.parse(saved);
+                document.getElementById('cfgApiKey').value = cfg.apiKey || '';
+                document.getElementById('cfgProjectId').value = cfg.projectId || '';
+            }
+            modalConfig.classList.remove('hidden');
+        });
+
+        btnCloseConfig.addEventListener('click', () => {
+            modalConfig.classList.add('hidden');
+        });
+
+        btnSaveConfig.addEventListener('click', () => {
+            const apiKey = document.getElementById('cfgApiKey').value.trim();
+            const projectId = document.getElementById('cfgProjectId').value.trim();
+
+            if (apiKey && projectId) {
+                const config = {
+                    apiKey,
+                    authDomain: `${projectId}.firebaseapp.com`,
+                    projectId,
+                    storageBucket: `${projectId}.appspot.com`
+                };
+                localStorage.setItem('pote_firebase_config', JSON.stringify(config));
+                modalConfig.classList.add('hidden');
+                location.reload();
+            }
+        });
+
+        btnClearConfig.addEventListener('click', () => {
+            localStorage.removeItem('pote_firebase_config');
+            modalConfig.classList.add('hidden');
+            location.reload();
+        });
+
+        // Inicializar aplicação ao carregar
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
